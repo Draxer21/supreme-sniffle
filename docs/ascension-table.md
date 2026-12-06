@@ -18,6 +18,10 @@ Mod para **Minecraft 26.2 + NeoForge** que añade la **Mesa de Ascensión**, un 
 
 No se pueden subir las maldiciones ni los encantamientos de un solo nivel (Reparación, Toque de seda, Infinidad, etc.).
 
+### Pagar con experiencia
+El botón **XP** (abajo a la izquierda, bajo los puntos) activa o desactiva pagar con tus **niveles de experiencia**. Activado, tu XP se suma a los puntos que ves y paga **lo que falte después de los materiales** (primero se usan los puntos guardados en la mesa, luego los materiales y al final la experiencia).
+Cada punto de experiencia vale **2 puntos** de la mesa: el nivel 30 completo (1395 puntos de XP) son unos 2790 puntos, más o menos 28 diamantes. Se cambia con `xpPointValue` en la config (0 lo desactiva). En creativo no gasta experiencia.
+
 ### Bajar, extraer y combinar
 - **− (bajar un nivel):** baja el encantamiento un nivel (en I lo quita) y **guarda en la mesa la mitad** de lo que costaba ese nivel. Esos puntos guardados se suman a tus puntos y se gastan antes que los materiales. Quedan en esa mesa aunque la cierres.
 - **⇪ (extraer a libro):** con un **libro normal** en el slot ▤, saca el encantamiento del ítem y lo pasa al libro con su nivel. Cuesta un 25 % del costo de ese nivel. Sirve para reciclar armas viejas.
@@ -92,7 +96,7 @@ gradlew.bat build
 # Linux / macOS
 ./gradlew build
 ```
-El `.jar` queda en `build/libs/ascension-1.4.0+mc26.2.jar`. Cópialo a la carpeta `mods` de una instalación de NeoForge 26.2.
+El `.jar` queda en `build/libs/ascension-1.5.0+mc26.2.jar`. Cópialo a la carpeta `mods` de una instalación de NeoForge 26.2.
 
 Para probar sin instalar nada: `gradlew runClient` abre Minecraft con el mod cargado.
 

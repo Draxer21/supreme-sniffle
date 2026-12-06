@@ -73,6 +73,10 @@ public class AscensionMenu extends AbstractContainerMenu {
     private static final int CREDIT_DATA = 2 + MAX_ENTRIES;
     private static final int SHELF_DATA = 3 + MAX_ENTRIES;
     private static final int APPLY_DATA = 4 + MAX_ENTRIES;
+    private static final int XP_DATA = 5 + MAX_ENTRIES;
+    public static final int XP_TOGGLE_BUTTON = 5000;
+    /** Si cada jugador dejó activado "pagar con experiencia" (se recuerda mientras el servidor esté abierto). */
+    private static final java.util.Map<java.util.UUID, Boolean> USE_XP = new java.util.HashMap<>();
     /** Máximo que se puede sincronizar con seguridad en un slot de datos (short). */
     public static final int SYNC_CAP = 32000;
 
@@ -107,7 +111,7 @@ public class AscensionMenu extends AbstractContainerMenu {
         super(AscensionMod.ASCENSION_MENU.get(), containerId);
         this.access = access;
         this.player = inventory.player;
-        this.data = new SimpleContainerData(5 + MAX_ENTRIES);
+        this.data = new SimpleContainerData(6 + MAX_ENTRIES);
 
         this.addSlot(new Slot(this.container, TARGET_SLOT, 8, 22) {
             @Override
@@ -230,6 +234,9 @@ public class AscensionMenu extends AbstractContainerMenu {
             counts[i] = stack.getCount();
             values[i] = itemValue(stack, trim);
         }
+        long total = 0;
+        for (int i = 0; i < MATERIAL_SLOTS; i++) total += (long) counts[i] * values[i];
+        if (total < remaining && this.usesXp()) return counts.clone(); // se gastan todos y la XP pone el resto
         return planConsumption(counts, values, remaining);
     }
 
@@ -290,18 +297,49 @@ public class AscensionMenu extends AbstractContainerMenu {
         return Math.max(1, (int) Math.ceil(UpgradeLogic.costForLevel(nextLevel) * discountFactor(trim, readShelves())));
     }
 
-    /** Puntos disponibles: materiales + puntos guardados en la mesa. */
-    private long available(@Nullable TableTrim trim) {
-        return (long) totalPoints(trim) + readCredit();
+    /** ¿El jugador tiene activado pagar con experiencia? */
+    public boolean usesXp() {
+        return this.data.get(XP_DATA) != 0;
     }
 
-    /** Paga {@code cost}: primero con los puntos guardados y lo que falte con materiales. */
+    private boolean useXpServer() {
+        return AscensionConfig.xpPointValue() > 0.0D && USE_XP.getOrDefault(this.player.getUUID(), false);
+    }
+
+    /** Puntos de experiencia totales del jugador (nivel + barra). */
+    public static long xpPointsOf(Player player) {
+        int level = player.experienceLevel;
+        long points;
+        if (level <= 16) points = (long) level * level + 6L * level;
+        else if (level <= 31) points = (long) (2.5D * level * level - 40.5D * level + 360.0D);
+        else points = (long) (4.5D * level * level - 162.5D * level + 2220.0D);
+        points += Math.round(player.experienceProgress * player.getXpNeededForNextLevel());
+        return Math.max(0L, points);
+    }
+
+    /** Puntos de la mesa que vale la experiencia del jugador (0 si no paga con XP). */
+    private long xpValue() {
+        if (!useXpServer()) return 0L;
+        if (this.player.getAbilities().instabuild) return 1_000_000L;
+        return (long) Math.floor(xpPointsOf(this.player) * AscensionConfig.xpPointValue());
+    }
+
+    /** Puntos disponibles: materiales + puntos guardados en la mesa (+ experiencia si está activada). */
+    private long available(@Nullable TableTrim trim) {
+        return (long) totalPoints(trim) + readCredit() + xpValue();
+    }
+
+    /** Paga {@code cost}: primero con los puntos guardados, después con materiales y lo que falte con experiencia. */
     private void pay(int cost, @Nullable TableTrim trim) {
         int credit = readCredit();
         int fromCredit = Math.min(credit, cost);
         if (fromCredit > 0) writeCredit(credit - fromCredit);
         int rest = cost - fromCredit;
-        if (rest > 0) consumeMaterials(rest, trim);
+        if (rest > 0) rest = consumeMaterials(rest, trim);
+        if (rest > 0 && useXpServer() && !this.player.getAbilities().instabuild) {
+            int xpNeeded = (int) Math.ceil(rest / AscensionConfig.xpPointValue());
+            this.player.giveExperiencePoints(-xpNeeded);
+        }
     }
 
     /** Puntos que vale una unidad del material, teniendo en cuenta el borde de cobre. */
@@ -331,6 +369,21 @@ public class AscensionMenu extends AbstractContainerMenu {
     }
 
     /** Recalcula puntos y costos; solo en el servidor (el cliente los recibe sincronizados). */
+    private long lastXp = -1L;
+
+    /** Si la experiencia del jugador cambia con la mesa abierta (orbes, pagos), se recalculan los puntos. */
+    @Override
+    public void broadcastChanges() {
+        if (isServer() && useXpServer()) {
+            long xp = xpPointsOf(this.player);
+            if (xp != this.lastXp) {
+                this.lastXp = xp;
+                this.refresh();
+            }
+        }
+        super.broadcastChanges();
+    }
+
     private void refresh() {
         if (!isServer()) return;
 
@@ -343,6 +396,7 @@ public class AscensionMenu extends AbstractContainerMenu {
         this.data.set(0, (int) Math.min(available(trim), SYNC_CAP));
         int applyCost = applyBookCost(trim);
         this.data.set(APPLY_DATA, applyCost < 0 ? -1 : Math.min(applyCost, SYNC_CAP));
+        this.data.set(XP_DATA, useXpServer() ? 1 : 0);
 
         ItemStack target = this.container.getItem(TARGET_SLOT);
         List<Holder<Enchantment>> entries = UpgradeLogic.upgradeable(target);
@@ -371,6 +425,13 @@ public class AscensionMenu extends AbstractContainerMenu {
     /** Se llama cuando el cliente pulsa el botón del encantamiento con índice {@code id}. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (id == XP_TOGGLE_BUTTON) {
+            if (isServer() && AscensionConfig.xpPointValue() > 0.0D) {
+                USE_XP.put(player.getUUID(), !USE_XP.getOrDefault(player.getUUID(), false));
+                this.refresh();
+            }
+            return true;
+        }
         if (id == APPLY_BOOK_BUTTON) return this.applyBook();
         if (id >= EXTRACT_BUTTON_OFFSET) return this.extract(id - EXTRACT_BUTTON_OFFSET);
         if (id >= DOWNGRADE_BUTTON_OFFSET) return this.downgrade(id - DOWNGRADE_BUTTON_OFFSET);
@@ -501,7 +562,8 @@ public class AscensionMenu extends AbstractContainerMenu {
      * primero usa los materiales más valiosos que caben completos en el costo y, si falta algo,
      * consume una unidad del material más barato que lo cubra. El sobrante no se devuelve.
      */
-    private void consumeMaterials(int cost, @Nullable TableTrim trim) {
+    /** Devuelve lo que quedó sin pagar (si los materiales no alcanzaban). */
+    private int consumeMaterials(int cost, @Nullable TableTrim trim) {
         int[] counts = new int[MATERIAL_SLOTS];
         int[] values = new int[MATERIAL_SLOTS];
         for (int i = 0; i < MATERIAL_SLOTS; i++) {
@@ -509,14 +571,26 @@ public class AscensionMenu extends AbstractContainerMenu {
             counts[i] = stack.getCount();
             values[i] = itemValue(stack, trim);
         }
-        int[] take = planConsumption(counts, values, cost);
+        // Si los materiales no alcanzan y se paga con XP, no se gastan materiales "de más":
+        // se usan los que caben completos y la experiencia cubre el resto.
+        long totalMaterials = 0;
+        for (int i = 0; i < MATERIAL_SLOTS; i++) totalMaterials += (long) counts[i] * values[i];
+        int[] take;
+        if (totalMaterials < cost) {
+            take = counts.clone(); // se gasta todo y el resto lo paga la experiencia
+        } else {
+            take = planConsumption(counts, values, cost);
+        }
+        long paid = 0;
         for (int i = 0; i < MATERIAL_SLOTS; i++) {
             if (take[i] <= 0) continue;
+            paid += (long) take[i] * values[i];
             ItemStack stack = this.container.getItem(1 + i);
             stack.shrink(take[i]);
             if (stack.isEmpty()) this.container.setItem(1 + i, ItemStack.EMPTY);
         }
         this.container.setChanged();
+        return (int) Math.max(0L, cost - paid);
     }
 
     /**

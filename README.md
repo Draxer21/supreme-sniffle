@@ -4,7 +4,7 @@ Un solo `.jar` con los 10 mods de Draxer. Dentro del juego siguen apareciendo co
 
 | Mod | Id | Versión | Qué hace |
 |---|---|---|---|
-| Ascension Table | `ascension` | 1.4.0 | Mesa que sube encantamientos hasta XV, libros, estanterías, bordes de mineral |
+| Ascension Table | `ascension` | 1.5.0 | Mesa que sube encantamientos hasta XV (con materiales o XP), libros, estanterías, bordes de mineral |
 | Ascension Enchantments | `ascension_enchants` | 1.3.0 | Encantamientos nuevos, parry y sus versiones Giga |
 | Giga Enchantments | `giga_enchants` | 1.1.0 | Versiones Giga (×2) de los encantamientos vanilla |
 | Drax Sort | `drax_sort` | 1.3.0 | Ordenar, depositar (Z), rellenar (R), buscador, plantillas |
@@ -15,11 +15,11 @@ Un solo `.jar` con los 10 mods de Draxer. Dentro del juego siguen apareciendo co
 | Drax Waypoints | `drax_waypoints` | 1.0.0 | Brújula en pantalla y puntos de ruta (B, N, H) |
 | Drax Morph | `drax_morph` | 1.0.1 | Transformarse en los mobs que matas (G, V) |
 
-La guía de cada mod está en [`docs/`](docs).
+La guía de cada mod está en [`docs/`](docs). Los cambios del pack están en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Instalar
 1. Quita de la carpeta `mods` los `.jar` sueltos de estos mods (si quedan, el juego dice "duplicate mod").
-2. Pon `drax-pack-1.0.0+mc26.2.jar`.
+2. Pon el `drax-pack-…+mc26.2.jar` más nuevo (está en la rama `builds`).
 
 ## Compilar
 - **En GitHub:** cada push compila solo (pestaña *Actions* → último run → artefacto `drax-pack`).

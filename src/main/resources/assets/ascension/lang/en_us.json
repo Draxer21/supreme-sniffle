@@ -50,5 +50,7 @@
   "gui.ascension.apply.nothing": "Nothing in this book can go on this item (incompatible, or already at that level)",
   "gui.ascension.shelves": "▤%s",
   "gui.ascension.shelves.desc": "%s bookshelves around the table: costs are that many percent cheaper (max 15).",
-  "gui.ascension.credit": "Includes %s points stored in the table (from lowering levels). They are spent first."
+  "gui.ascension.credit": "Includes %s points stored in the table (from lowering levels). They are spent first.",
+  "gui.ascension.xp.on": "Paying with experience: ON\nWhatever the materials don't cover is paid with your XP (1 XP point = %s points). Your XP is already included in the points shown.\nClick to turn off.",
+  "gui.ascension.xp.off": "Paying with experience: OFF\nClick to also pay with your experience levels (1 XP point = %s points), after the materials."
 }

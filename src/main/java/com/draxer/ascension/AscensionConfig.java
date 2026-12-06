@@ -19,6 +19,7 @@ public final class AscensionConfig {
     public static final ModConfigSpec.IntValue MAX_AUTO_BLOCK_VALUE;
     public static final ModConfigSpec.DoubleValue COST_BASE;
     public static final ModConfigSpec.DoubleValue COST_EXPONENT;
+    public static final ModConfigSpec.DoubleValue XP_POINT_VALUE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MATERIALS;
 
     static {
@@ -42,6 +43,10 @@ public final class AscensionConfig {
                 .defineInRange("costBase", 40.0D, 0.1D, 1000000.0D);
         COST_EXPONENT = BUILDER
                 .defineInRange("costExponent", 1.7D, 0.0D, 10.0D);
+        XP_POINT_VALUE = BUILDER
+                .comment("Con el botón XP activado en la mesa, cuántos puntos vale cada punto de experiencia del jugador.",
+                        "Por defecto 2: el nivel 30 (1395 puntos de XP) vale 2790 puntos, unos 28 diamantes. 0 = desactivar.")
+                .defineInRange("xpPointValue", 2.0D, 0.0D, 1000.0D);
         MATERIALS = BUILDER
                 .comment("Valores fijos en puntos, formato \"namespace:item=puntos\". Tienen prioridad sobre el valor",
                         "automático de los bloques y sirven también para ítems que no son bloques (lingotes, gemas...).",
@@ -188,6 +193,14 @@ public final class AscensionConfig {
             return COST_EXPONENT.getAsDouble();
         } catch (IllegalStateException e) {
             return 1.7D;
+        }
+    }
+
+    public static double xpPointValue() {
+        try {
+            return XP_POINT_VALUE.getAsDouble();
+        } catch (IllegalStateException e) {
+            return 2.0D;
         }
     }
 

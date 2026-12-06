@@ -61,6 +61,8 @@ public class AscensionScreen extends AbstractContainerScreen<AscensionMenu> {
     private final List<Button> downButtons = new ArrayList<>();
     private final List<Button> extractButtons = new ArrayList<>();
     private Button applyButton;
+    private Button xpButton;
+    private boolean xpShown;
     private final List<String> rowState = new ArrayList<>();
     private Button upButton;
     private Button downButton;
@@ -111,6 +113,10 @@ public class AscensionScreen extends AbstractContainerScreen<AscensionMenu> {
         // ✚ aplicar el libro encantado al ítem (como el yunque, sin el "demasiado caro").
         this.applyButton = this.addRenderableWidget(Button.builder(Component.literal("✚"), b -> this.send(AscensionMenu.APPLY_BOOK_BUTTON))
                 .bounds(this.leftPos + 44, this.topPos + 21, 18, 18).build());
+        // XP: pagar también con niveles de experiencia (lo que falte después de los materiales).
+        this.xpButton = this.addRenderableWidget(Button.builder(Component.literal("XP"), b -> this.send(AscensionMenu.XP_TOGGLE_BUTTON))
+                .bounds(this.leftPos + 8, this.topPos + 85, 20, 12).build());
+        this.xpShown = !this.menu.usesXp(); // fuerza a pintar el estado la primera vez
         this.updateButtons();
     }
 
@@ -155,6 +161,12 @@ public class AscensionScreen extends AbstractContainerScreen<AscensionMenu> {
         int points = this.menu.getPoints();
         boolean plainBook = this.menu.getBook().is(net.minecraft.world.item.Items.BOOK);
         this.updateApplyButton(points);
+        if (this.xpShown != this.menu.usesXp()) {
+            this.xpShown = this.menu.usesXp();
+            this.xpButton.setMessage(Component.literal("XP").withColor(this.xpShown ? 0x7CFC00 : 0x909090));
+            this.xpButton.setTooltip(Tooltip.create(Component.translatable(
+                    this.xpShown ? "gui.ascension.xp.on" : "gui.ascension.xp.off", formatXpValue())));
+        }
 
         for (int r = 0; r < ROWS; r++) {
             Button button = this.rowButtons.get(r);
@@ -244,6 +256,11 @@ public class AscensionScreen extends AbstractContainerScreen<AscensionMenu> {
         this.downButton.visible = maxScroll > 0;
         this.upButton.active = this.scroll > 0;
         this.downButton.active = this.scroll < maxScroll;
+    }
+
+    private static String formatXpValue() {
+        double v = com.draxer.ascension.AscensionConfig.xpPointValue();
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
     }
 
     private void updateApplyButton(int points) {

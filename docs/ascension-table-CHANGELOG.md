@@ -5,6 +5,9 @@ Formato de versión: `MAYOR.MENOR.PARCHE+mcVERSIÓN` (por ejemplo `1.1.0+mc26.2`
 - **MENOR**: funciones nuevas.
 - **PARCHE**: correcciones.
 
+## 1.5.0+mc26.2
+- Nuevo: **pagar con experiencia**. Botón **XP** (abajo a la izquierda): si está activado, tu experiencia se suma a los puntos y paga lo que no cubran los materiales (1 punto de XP = 2 puntos, configurable con `xpPointValue`). Se gastan primero los puntos guardados, después los materiales y al final la XP.
+
 ## 1.4.0+mc26.2
 - Nuevo: slot de **libro**. Con un libro normal, botón **⇪** para **extraer** un encantamiento a libro; con un libro encantado, botón **✚** para **aplicarlo** al ítem (como el yunque, sin "demasiado caro").
 - Nuevo: botón **−** para **bajar un nivel** y guardar la mitad de su costo como **puntos guardados en la mesa** (se gastan primero).

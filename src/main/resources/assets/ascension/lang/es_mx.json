@@ -50,5 +50,7 @@
   "gui.ascension.apply.nothing": "Nada de este libro se puede poner en este ítem (incompatible o ya tiene ese nivel)",
   "gui.ascension.shelves": "▤%s",
   "gui.ascension.shelves.desc": "%s estanterías alrededor de la mesa: los costos bajan ese mismo porcentaje (máximo 15).",
-  "gui.ascension.credit": "Incluye %s puntos guardados en la mesa (de bajar niveles). Se gastan primero."
+  "gui.ascension.credit": "Incluye %s puntos guardados en la mesa (de bajar niveles). Se gastan primero.",
+  "gui.ascension.xp.on": "Pagar con experiencia: ACTIVADO\nLo que no cubran los materiales se paga con tu XP (1 punto de XP = %s puntos). Tu XP ya está sumada en los puntos.\nClic para desactivar.",
+  "gui.ascension.xp.off": "Pagar con experiencia: DESACTIVADO\nClic para pagar también con tus niveles de experiencia (1 punto de XP = %s puntos), después de los materiales."
 }
