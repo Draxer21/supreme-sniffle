@@ -29,6 +29,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -64,7 +68,18 @@ public final class SortButtons {
      * Botón colocado. Si {@code inside} es true, offsetX/offsetY son coordenadas dentro del panel
      * (inventario del jugador, a la derecha del libro de recetas); si no, va al costado derecho junto a {@code anchor}.
      */
-    private record Placed(Button button, Slot anchor, int offsetX, int offsetY, boolean inside) {}
+    private record Placed(Button button, Slot anchor, int offsetX, int offsetY, int mode) {
+        boolean inside() {
+            return this.mode == MODE_INSIDE;
+        }
+    }
+
+    private static final int MODE_SIDE = 0;
+    private static final int MODE_INSIDE = 1;
+    /** En la fila de arriba del panel, a la derecha del buscador (máquinas y pantallas que no son cofres). */
+    private static final int MODE_ABOVE = 2;
+    /** Ancho del buscador en la pantalla actual (en máquinas se acorta para dejar sitio a los botones). */
+    private static int searchWidth = 120;
 
     /** Posición de la fila de botones dentro del inventario del jugador (a la derecha del libro de recetas). */
     private static final int INSIDE_X = 125;
@@ -140,6 +155,33 @@ public final class SortButtons {
         currentScreen = screen;
 
         Slot settingsAnchor = containerSlot != null ? containerSlot : playerSlot;
+
+        // Máquinas (FactoriaCraft, hornos y cualquier pantalla que no sea un cofre): todos los botones en una fila
+        // encima del panel, al lado del buscador, para no tapar las casillas ni los paneles de otros mods.
+        // Aquí no se ordenan las casillas de la máquina (moverlas entre entrada y salida la desordena).
+        if (!(screen instanceof InventoryScreen) && !isStorage(menu)) {
+            Button[] row = new Button[playerSlot != null ? 6 : 2];
+            int i = 0;
+            if (playerSlot != null) {
+                row[i++] = sortButton(screen, playerSlot, "drax_sort.button.sort_inventory");
+                row[i++] = Button.builder(Component.literal("⇩"), b -> requestDeposit())
+                        .bounds(0, 0, SIZE, SIZE)
+                        .tooltip(Tooltip.create(Component.translatable("drax_sort.button.deposit", DEPOSIT_KEY.getTranslatedKeyMessage())))
+                        .build();
+                row[i++] = restockButton();
+                row[i++] = templateButton();
+            }
+            row[i++] = modeButton();
+            row[i] = orientationButton();
+            int buttonsWidth = row.length * (SIZE + 1);
+            searchWidth = Math.max(60, Math.min(120, screen.getImageWidth() - buttonsWidth - 4));
+            for (int k = 0; k < row.length; k++) {
+                placeAbove(event, screen, row[k], settingsAnchor, searchWidth + 4 + k * (SIZE + 1));
+            }
+            addSearchBox(event, screen);
+            return;
+        }
+        searchWidth = Math.min(120, screen.getImageWidth());
 
         // Inventario del jugador (tecla E): los cuatro botones en fila dentro del panel, junto al libro de recetas.
         if (screen instanceof InventoryScreen && playerSlot != null) {
@@ -234,7 +276,7 @@ public final class SortButtons {
     /** Barra de búsqueda encima del panel. */
     private static void addSearchBox(ScreenEvent.Init.Post event, AbstractContainerScreen<?> screen) {
         Minecraft minecraft = Minecraft.getInstance();
-        searchBox = new EditBox(minecraft.font, 0, 0, Math.min(120, screen.getImageWidth()), 12, Component.translatable("drax_sort.search"));
+        searchBox = new EditBox(minecraft.font, 0, 0, searchWidth, 12, Component.translatable("drax_sort.search"));
         searchBox.setMaxLength(50);
         searchBox.setHint(Component.translatable("drax_sort.search.hint"));
         searchBox.setValue(searchText);
@@ -251,20 +293,37 @@ public final class SortButtons {
     }
 
     private static void place(ScreenEvent.Init.Post event, AbstractContainerScreen<?> screen, Button button, Slot anchor, int offsetX, int offsetY) {
-        Placed placed = new Placed(button, anchor, offsetX, offsetY, false);
+        Placed placed = new Placed(button, anchor, offsetX, offsetY, MODE_SIDE);
         PLACED.add(placed);
         reposition(screen, placed);
         event.addListener(button);
     }
 
     private static void placeInside(ScreenEvent.Init.Post event, AbstractContainerScreen<?> screen, Button button, Slot anchor, int x, int y) {
-        Placed placed = new Placed(button, anchor, x, y, true);
+        Placed placed = new Placed(button, anchor, x, y, MODE_INSIDE);
         PLACED.add(placed);
         reposition(screen, placed);
         event.addListener(button);
     }
 
+    private static void placeAbove(ScreenEvent.Init.Post event, AbstractContainerScreen<?> screen, Button button, Slot anchor, int x) {
+        Placed placed = new Placed(button, anchor, x, 0, MODE_ABOVE);
+        PLACED.add(placed);
+        reposition(screen, placed);
+        event.addListener(button);
+    }
+
+    /** Cofres, barriles, cajas de shulker, tolvas, dispensadores y mochilas: lo que sí tiene sentido ordenar. */
+    private static boolean isStorage(AbstractContainerMenu menu) {
+        return menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu || menu instanceof HopperMenu || menu instanceof DispenserMenu;
+    }
+
     private static void reposition(AbstractContainerScreen<?> screen, Placed placed) {
+        if (placed.mode() == MODE_ABOVE) {
+            placed.button().setX(screen.getLeftPos() + placed.offsetX());
+            placed.button().setY(screen.getTopPos() - 14);
+            return;
+        }
         if (placed.inside()) {
             // Se recalcula cada frame: al abrir el libro de recetas el panel se corre y los botones lo siguen.
             placed.button().setX(screen.getLeftPos() + placed.offsetX());

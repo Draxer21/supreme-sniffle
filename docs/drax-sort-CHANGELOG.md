@@ -2,6 +2,9 @@
 
 Formato de versión: `MAYOR.MENOR.PARCHE+mcVERSIÓN`.
 
+## 1.4.0+mc26.2
+- En **máquinas** (FactoriaCraft, hornos, mesas de trabajo y cualquier pantalla que no sea un cofre) los botones ya no van al costado: quedan en **una fila encima del panel**, a la derecha del buscador, sin tapar casillas ni los paneles de otros mods. Ahí no aparece el ⇅ de la máquina, para no desordenar sus casillas de entrada y salida.
+
 ## 1.3.0+mc26.2
 - Nuevo: **rellenar desde cofres cercanos** (tecla R o botón ⇧): completa las pilas de la barra rápida y la mano secundaria.
 - Nuevo: **reabastecer la mano**: al gastar el último bloque o romperse la herramienta, se trae otra igual del inventario.

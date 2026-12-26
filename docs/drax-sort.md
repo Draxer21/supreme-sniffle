@@ -17,6 +17,9 @@ Al costado derecho de cualquier pantalla con inventario aparecen botones pequeñ
 ### Depositar en cofres cercanos
 Pulsa **Z** (configurable en Controles) o el botón **⇩**: cada ítem de tu inventario se guarda en los cofres, barriles y cajas de shulker **a 8 bloques** que **ya tengan ese mismo ítem**. Funciona con o sin un inventario abierto. No toca la barra rápida, la armadura ni los slots bloqueados, ni los cofres de estructuras sin abrir o con llave. Los contenedores que recibieron algo sueltan unas chispas verdes.
 
+### En máquinas
+En las pantallas que no son cofres (máquinas de FactoriaCraft, hornos, mesas de trabajo…) los botones van en **una fila encima del panel**, a la derecha del buscador, para no molestar. Ahí no hay ⇅ para la máquina: solo se ordena tu inventario.
+
 ### Rellenar desde cofres cercanos
 Pulsa **R** (configurable) o el botón **⇧**: cada pila de tu **barra rápida y mano secundaria** se completa sacando ítems iguales de los cofres, barriles y cajas de shulker a 8 bloques. Ideal para recargar bloques y antorchas mientras construyes.
 

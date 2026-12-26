@@ -7,7 +7,7 @@ Un solo `.jar` con los 10 mods de Draxer. Dentro del juego siguen apareciendo co
 | Ascension Table | `ascension` | 1.5.0 | Mesa que sube encantamientos hasta XV (con materiales o XP), libros, estanterías, bordes de mineral |
 | Ascension Enchantments | `ascension_enchants` | 1.3.0 | Encantamientos nuevos, parry y sus versiones Giga |
 | Giga Enchantments | `giga_enchants` | 1.1.0 | Versiones Giga (×2) de los encantamientos vanilla |
-| Drax Sort | `drax_sort` | 1.3.0 | Ordenar, depositar (Z), rellenar (R), buscador, plantillas |
+| Drax Sort | `drax_sort` | 1.4.0 | Ordenar, depositar (Z), rellenar (R), buscador, plantillas |
 | Drax Grave | `drax_grave` | 1.1.0 | Tumba con ítems y experiencia, brújula-llave |
 | Drax Builder | `drax_builder` | 1.2.0 | Varitas de construcción, relleno e intercambio, Ctrl+Z, luz (F7) |
 | Drax Magnet | `drax_magnet` | 1.0.0 | Anillos imán (M) |
