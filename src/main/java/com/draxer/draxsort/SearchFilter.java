@@ -113,7 +113,7 @@ public final class SearchFilter {
                         .map(c -> c.getModInfo().getDisplayName().toLowerCase(Locale.ROOT).contains(value))
                         .orElse(false);
             }
-            case TAG -> stack.getTags().anyMatch(tag -> {
+            case TAG -> BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem()).tags().anyMatch(tag -> {
                 Identifier id = tag.location();
                 return value.contains(":") ? id.toString().contains(value) : id.getPath().contains(value);
             });
