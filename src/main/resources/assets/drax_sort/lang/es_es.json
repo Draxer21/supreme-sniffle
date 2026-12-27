@@ -11,7 +11,7 @@
   "drax_sort.deposit.done": "Depositados %s ítems en %s contenedores",
   "drax_sort.deposit.none": "Nada que depositar: ningún cofre cercano (%s bloques) tiene esos ítems",
   "drax_sort.search": "Buscar",
-  "drax_sort.search.hint": "Buscar…",
+  "drax_sort.search.hint": "Buscar… @mod #tag $encant.",
   "key.drax_sort.deposit": "Depositar en cofres cercanos",
   "drax_sort.search.nearby_found": "\"%2$s\" está en %1$s contenedores cercanos",
   "drax_sort.search.nearby_none": "No hay \"%1$s\" en contenedores a %2$s bloques",
@@ -22,5 +22,6 @@
   "drax_sort.template.cleared": "Plantilla borrada",
   "drax_sort.button.template.empty": "Plantilla: clic para guardar dónde va cada ítem del inventario",
   "drax_sort.button.template.active": "Plantilla activa (%s slots). Clic para reemplazarla, Shift + clic para borrarla",
-  "key.drax_sort.restock": "Rellenar desde cofres cercanos"
+  "key.drax_sort.restock": "Rellenar desde cofres cercanos",
+  "drax_sort.search.help": "texto: nombre del ítem\n@mod: por mod (@minecraft)\n#tag: por tag (#minerales, #logs)\n$encant.: por encantamiento ($filo, $ solo = encantados)\n-algo: excluir (-@minecraft)\nvarias palabras = todas; | = o (#minerales | #lingotes)\nEnter: buscar en cofres cercanos"
 }

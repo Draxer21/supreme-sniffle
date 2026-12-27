@@ -2,6 +2,10 @@
 
 Formato de versión: `MAYOR.MENOR.PARCHE+mcVERSIÓN`.
 
+## 1.5.0+mc26.2
+- Buscador con filtros: `@mod` (por mod), `#tag` (por tag, con alias en español como `#minerales`, `#lingotes`, `#troncos`), `$encantamiento` (`$` solo = cualquier cosa encantada, incluye libros), `-` para excluir, varias palabras = todas a la vez, `|` = alternativas. Funcionan también al buscar en cofres cercanos (Enter).
+- Al pasar el mouse por el buscador sale la ayuda.
+
 ## 1.4.0+mc26.2
 - En **máquinas** (FactoriaCraft, hornos, mesas de trabajo y cualquier pantalla que no sea un cofre) los botones ya no van al costado: quedan en **una fila encima del panel**, a la derecha del buscador, sin tapar casillas ni los paneles de otros mods. Ahí no aparece el ⇅ de la máquina, para no desordenar sus casillas de entrada y salida.
 

@@ -2,6 +2,9 @@
 
 Formato de versión: `MAYOR.MENOR.PARCHE+mcVERSIÓN`. Cada mod dentro del pack tiene además su propia versión (ver `docs/`).
 
+## 1.4.0+mc26.2
+- Drax Sort 1.5.0: el buscador acepta **filtros** (`@mod`, `#tag`, `$encantamiento`, `-excluir`, `|` para "o").
+
 ## 1.3.0+mc26.2
 - Ahora cada mod también se compila como **jar suelto** (rama `builds`, carpeta `mods/`), además del pack.
 - Drax Waypoints 1.1.0: **teletransporte** con la Perla de ruta y los Portales de ruta.

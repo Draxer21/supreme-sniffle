@@ -279,6 +279,7 @@ public final class SortButtons {
         searchBox = new EditBox(minecraft.font, 0, 0, searchWidth, 12, Component.translatable("drax_sort.search"));
         searchBox.setMaxLength(50);
         searchBox.setHint(Component.translatable("drax_sort.search.hint"));
+        searchBox.setTooltip(Tooltip.create(Component.translatable("drax_sort.search.help")));
         searchBox.setValue(searchText);
         searchBox.setResponder(text -> searchText = text);
         repositionSearch(screen);
@@ -387,8 +388,7 @@ public final class SortButtons {
     }
 
     private static boolean matches(ItemStack stack, String query) {
-        if (stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)) return true;
-        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().contains(query);
+        return com.draxer.draxsort.SearchFilter.matches(stack, query);
     }
 
     private static boolean isLockedSlot(Slot slot) {

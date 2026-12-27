@@ -38,6 +38,19 @@ Ordena tu inventario como te guste y pulsa **▣**: queda guardado en qué slot 
 ### Buscador
 Encima de cualquier inventario hay una barra de búsqueda: escribe y los slots que coinciden (por nombre o id) quedan con **marco dorado**; el resto se oscurece. El texto se mantiene al abrir otro cofre. Clic fuera de la barra para que E vuelva a cerrar el inventario.
 
+**Filtros** (se pueden combinar):
+| Escribe | Encuentra |
+|---|---|
+| `diamante` | ítems con eso en el nombre o id |
+| `@minecraft`, `@factoria` | ítems de ese mod |
+| `#minerales`, `#lingotes`, `#troncos`, `#ores` | ítems con ese tag (hay alias en español) |
+| `$filo`, `$mending`, `$` | encantados con eso (`$` solo = cualquier encantado, también libros) |
+| `-@minecraft`, `-tierra` | excluye |
+| `#minerales @factoria` | todas las palabras a la vez |
+| `#minerales \| #lingotes` | una cosa o la otra |
+
+Al pasar el mouse por la barra sale esta ayuda.
+
 **Enter** en la barra busca también en los **cofres, barriles y cajas de shulker a 16 bloques**: los que tienen el ítem brillan con partículas doradas durante 10 segundos, y arriba de la barra rápida sale cuántos encontró.
 
 ### Slots bloqueados

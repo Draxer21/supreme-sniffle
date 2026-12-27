@@ -92,7 +92,6 @@ public final class NearbySearch {
     }
 
     public static boolean matches(ItemStack stack, String query) {
-        if (stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)) return true;
-        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().contains(query);
+        return SearchFilter.matches(stack, query);
     }
 }
