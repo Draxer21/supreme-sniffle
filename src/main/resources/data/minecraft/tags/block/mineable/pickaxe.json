@@ -1,5 +1,6 @@
 {
   "values": [
-    "ascension:ascension_table"
+    "ascension:ascension_table",
+    "drax_waypoints:waypoint_portal"
   ]
 }

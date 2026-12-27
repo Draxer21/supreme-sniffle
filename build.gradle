@@ -183,3 +183,80 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Jars sueltos: además del Drax Pack (todos juntos), se arma un .jar por cada mod con solo su
+// código, sus recursos, su entrada del neoforge.mods.toml y su parte de los tags de minecraft.
+// Quedan en build/libs/mods/. Usa el pack O los sueltos, no ambos (darían "duplicate mod").
+// ---------------------------------------------------------------------------------------------
+def splitMods = [
+        ascension         : 'ascension',
+        ascension_enchants: 'ascensionenchants',
+        giga_enchants     : 'gigaenchants',
+        drax_sort         : 'draxsort',
+        drax_grave        : 'draxgrave',
+        drax_builder      : 'draxbuilder',
+        drax_magnet       : 'draxmagnet',
+        drax_backpacks    : 'draxbackpacks',
+        drax_waypoints    : 'draxwaypoints',
+        drax_morph        : 'draxmorph',
+]
+def splitDir = layout.buildDirectory.dir('split')
+def templateToml = file('src/main/templates/META-INF/neoforge.mods.toml').text
+
+var splitMeta = tasks.register('splitMeta') {
+    notCompatibleWithConfigurationCache('arma archivos con closures del script')
+    dependsOn generateModMetadata
+    def tomlFile = layout.buildDirectory.file('generated/sources/modMetadata/META-INF/neoforge.mods.toml')
+    def tagsDir = file('src/main/resources/data/minecraft')
+    inputs.dir tagsDir
+    inputs.property 'template', templateToml
+    outputs.dir splitDir
+    doLast {
+        def toml = tomlFile.get().asFile.getText('UTF-8')
+        int first = toml.indexOf('[[mods]]')
+        String header = toml.substring(0, first)
+        List<String> blocks = toml.substring(first).split(/(?m)^(?=\[\[mods\]\])/) as List
+        File out = splitDir.get().asFile
+        project.delete(out)
+        splitMods.each { id, pkg ->
+            String block = blocks.find { it.contains("modId=\"${id}\"") }
+            if (block == null) throw new GradleException("Falta ${id} en neoforge.mods.toml")
+            File dir = new File(out, id)
+            new File(dir, 'META-INF').mkdirs()
+            new File(dir, 'META-INF/neoforge.mods.toml').setText(header + block, 'UTF-8')
+            tagsDir.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
+                if (!f.name.endsWith('.json')) return
+                def json = new groovy.json.JsonSlurper().parse(f)
+                def values = json.values.findAll { v ->
+                    String key = (v instanceof Map ? v.id : v).toString().replace('#', '')
+                    key.startsWith(id + ':')
+                }
+                if (values.isEmpty()) return
+                json.values = values
+                String rel = tagsDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                File target = new File(dir, 'data/minecraft/' + rel)
+                target.parentFile.mkdirs()
+                target.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)), 'UTF-8')
+            }
+        }
+    }
+}
+
+def splitJars = splitMods.collect { id, pkg ->
+    def match = (templateToml =~ /modId="${id}"\s+version="([^"]+)"/)
+    String ver = match.find() ? match.group(1) : mod_version
+    tasks.register("jar_${id}", Jar) {
+        group = 'build'
+        description = "Jar suelto de ${id}"
+        dependsOn splitMeta, tasks.named('classes')
+        archiveFileName = "${id}-${ver}+mc${minecraft_version}.jar"
+        destinationDirectory = layout.buildDirectory.dir('libs/mods')
+        from(sourceSets.main.output) {
+            include "com/draxer/${pkg}/**", "assets/${id}/**", "data/${id}/**"
+        }
+        from(splitDir.map { it.dir(id) })
+        manifest.attributes('Implementation-Title': id, 'Implementation-Version': ver)
+    }
+}
+tasks.named('assemble') { dependsOn splitJars }

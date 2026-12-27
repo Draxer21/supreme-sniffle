@@ -51,6 +51,12 @@ description='''
 Versiones Giga (el doble de fuertes) de los encantamientos vanilla de combate y herramientas. Raros: solo de tesoro.
 '''
 [[dependencies.giga_enchants]]
+    modId="ascension_enchants"
+    type="required"
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.giga_enchants]]
     modId="neoforge"
     type="required"
     versionRange="[${neo_version},)"
@@ -170,11 +176,11 @@ Mochilas de cuero, hierro, oro y diamante, que se mejoran sin perder lo que llev
 
 [[mods]]
 modId="drax_waypoints"
-version="1.0.0"
+version="1.1.0"
 displayName="Drax Waypoints"
 authors="Draxer"
 description='''
-Puntos de ruta con brújula en pantalla, distancia y coordenadas. Todo del lado del cliente.
+Puntos de ruta con brújula en pantalla, distancia y coordenadas, más teletransporte: Perla de ruta (a cualquier punto) y Portales de ruta (red gratis entre portales).
 '''
 [[dependencies.drax_waypoints]]
     modId="neoforge"

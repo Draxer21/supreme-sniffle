@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GEG",
+    "OCO",
+    "OOO"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "E": "minecraft:ender_eye",
+    "O": "minecraft:obsidian",
+    "C": "minecraft:compass"
+  },
+  "result": {
+    "id": "drax_waypoints:waypoint_portal"
+  }
+}

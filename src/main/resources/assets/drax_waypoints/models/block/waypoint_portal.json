@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "drax_waypoints:block/waypoint_portal_top",
+    "side": "drax_waypoints:block/waypoint_portal_side",
+    "bottom": "drax_waypoints:block/waypoint_portal_bottom"
+  }
+}
