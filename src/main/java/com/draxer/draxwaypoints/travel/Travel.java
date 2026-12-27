@@ -27,7 +27,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -187,8 +187,8 @@ public final class Travel {
     }
 
     @SubscribeEvent
-    static void onBreak(BlockEvent.BreakEvent event) {
-        if (!isPortal(event.getState()) || !(event.getLevel() instanceof ServerLevel level)) return;
+    static void onBreak(BreakBlockEvent event) {
+        if (event.isCanceled() || !isPortal(event.getState()) || !(event.getLevel() instanceof ServerLevel level)) return;
         PortalRegistry.remove(level.getServer(), dimensionOf(level), event.getPos());
     }
 
